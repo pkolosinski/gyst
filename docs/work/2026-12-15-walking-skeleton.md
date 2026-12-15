@@ -1,6 +1,6 @@
 # Bootstrap Step 4: Walking Skeleton Plan & Guidelines
 
-Status: in progress (`4.1a` done; `4.1b` next). Written 2026-12-15.
+Status: in progress (`4.1a`–`4.1b` done; `4.1c` next). Written 2026-12-15.
 Parent plan: `docs/work/2026-12-09-agent-workflow.md` (§9 step 4).
 
 This file is self-contained: a fresh session can execute any checkpoint below without the conversation that produced it.
@@ -17,9 +17,9 @@ Why `ping` instead of `tasks`: `ping` (`id`, `label`, `done`, `updated_at`) exer
 
 ## 2. Architecture & Stack Decisions (Step 4)
 
-1. **Gradle & Module Sharing (Option A + `:sync-client`):**
-   - Single root Gradle multi-project build (`dev.pkolosinski.gyst`): `:contract`, `:sync-client`, `:server:app`, `:server:modules:<cap>`, `:android:app`, `:android:modules:<cap>`, `:sync-test`.
-   - Capability modules stay separate between server (`:server:modules:<cap>`) and Android (`:android:modules:<cap>`), sharing wire DTOs/value types through `:contract`.
+1. **Gradle & Module Sharing (`:shared` container + `:sync-client`):**
+   - Single root Gradle multi-project build (`dev.pkolosinski.gyst`, no root `build.gradle.kts`, JVM 25 toolchain): `:shared:arch-guard`, `:shared:contract`, `:sync-client`, `:server:app`, `:server:modules:<cap>`, `:android:app`, `:android:modules:<cap>`, `:sync-test` (`:shared` is a container only and must never have its own `src`).
+   - Capability modules stay separate between server (`:server:modules:<cap>`) and Android (`:android:modules:<cap>`), sharing wire DTOs/value types through `:shared:contract`.
    - `:sync-client` is a small Kotlin Multiplatform (`jvm` + `android`) infrastructure module holding `AppSchema` and `GystBackendConnector` (`com.powersync:core`), so `:android:app` and the headless JVM `:sync-test` execute the exact same sync code.
 2. **Server SQL:** **Flyway + jOOQ**. Flyway `.sql` migrations are the single schema source of truth; jOOQ Kotlin classes generate into `build/generated/source/jooq` (gitignored, never hand-edited).
 3. **DI & Kotlin Tests:** Manual constructor/function wiring (no DI framework). **Kotest** locked exclusively to **`FunSpec`** across the entire repo (enforced by Konsist). **No MockK.**
@@ -66,8 +66,8 @@ Why `ping` instead of `tasks`: `ping` (`id`, `label`, `done`, `updated_at`) exer
 | Checkpoint | Title | Status |
 |---|---|---|
 | `4.1a` | Local CLI Check & Quiet `justfile` Skeleton | done |
-| `4.1b` | Root Gradle Init, Newest Version Catalog & Static Analysis | pending |
-| `4.1c` | Shared `:contract` Module & `contracts/openapi.yaml` | pending |
+| `4.1b` | Root Gradle Init, Newest Version Catalog & Static Analysis | done |
+| `4.1c` | Shared `:shared:contract` Module & `contracts/openapi.yaml` | pending |
 | `4.2a` | Docker Compose (`PostgreSQL` + `PowerSync` Open Edition) | pending |
 | `4.2b` | Ktor Server App Shell, Structured Logs & Local JWKS/JWT Auth | pending |
 | `4.2c` | Flyway Migration + jOOQ Codegen + Testcontainers Base | pending |
@@ -81,7 +81,7 @@ Why `ping` instead of `tasks`: `ping` (`id`, `label`, `done`, `updated_at`) exer
 | `4.5a` | Headless Multi-Client Sync Scenario Test (`:sync-test`) | pending |
 | `4.5b` | `just new-module`, Lefthook, GitHub Actions CI & Docs | pending |
 
-Next step: `4.1b` (note: `maestro` and `lefthook` CLI installations deferred until `4.4c` and `4.5b`)
+Next step: `4.1c` (note: `maestro` and `lefthook` CLI installations deferred until `4.4c` and `4.5b`)
 
 ---
 
@@ -115,14 +115,14 @@ Next step: `4.1b` (note: `maestro` and `lefthook` CLI installations deferred unt
 - **Verify:** `just check` runs `ktlintCheck` + Konsist `ArchitectureSpec` and prints `✓`.
 - **Gate:** Stop, paste output, wait for user acceptance, then commit.
 
-#### `4.1c` — Shared `:contract` Module & `contracts/openapi.yaml`
+#### `4.1c` — Shared `:shared:contract` Module & `contracts/openapi.yaml`
 - **Goal:** Define the shared Kotlin wire DTOs and OpenAPI 3.1 contract for `ping` and PowerSync auth.
-- **Ask first:** Editing `settings.gradle.kts` (to include `:contract`).
-- **Files:** `contract/build.gradle.kts`, `contract/src/main/kotlin/dev/pkolosinski/gyst/contract/PingContract.kt`, `contract/src/main/kotlin/dev/pkolosinski/gyst/contract/AuthContract.kt`, `contract/src/test/kotlin/.../ContractSerializationSpec.kt`, `contracts/openapi.yaml`.
+- **Ask first:** Editing `settings.gradle.kts` (to include `:shared:contract`).
+- **Files:** `shared/contract/build.gradle.kts`, `shared/contract/src/main/kotlin/dev/pkolosinski/gyst/contract/PingContract.kt`, `shared/contract/src/main/kotlin/dev/pkolosinski/gyst/contract/AuthContract.kt`, `shared/contract/src/test/kotlin/.../ContractSerializationSpec.kt`, `contracts/openapi.yaml`.
 - **Scope:**
   - `@Serializable` DTOs using ULID string IDs and ISO-8601 `Instant` timestamps (`PingDto`, `UpsertPingRequest`, `PowerSyncTokenResponse`).
   - Matching `contracts/openapi.yaml` covering `/health`, `/.well-known/jwks.json`, `/api/auth/powersync-token`, and `GET/PUT/DELETE /api/pings`.
-  - Round-trip serialization `FunSpec` in `:contract`.
+  - Round-trip serialization `FunSpec` in `:shared:contract`.
 - **Verify:** `just check` passes.
 - **Gate:** Stop, paste output, wait for user acceptance, then commit.
 

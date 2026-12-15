@@ -19,6 +19,7 @@ default:
 # Fast static analysis, formatting, boundary lints, and unit tests
 check:
     @./scripts/run-quiet.sh "workspace config" test -x scripts/run-quiet.sh -a -f .env.example
+    @./scripts/run-quiet.sh "gradle check" ./gradlew check --quiet
 
 # Verify local toolchain and live runtime health
 smoke:

@@ -1,4 +1,5 @@
 pluginManagement {
+    includeBuild("build-logic")
     repositories {
         google()
         mavenCentral()
@@ -7,7 +8,7 @@ pluginManagement {
 }
 
 dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
     repositories {
         google()
         mavenCentral()
@@ -16,9 +17,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "gyst"
 
-include(":contract")
-include(":server:app")
-include(":server:modules:ping")
-include(":android:app")
-include(":android:modules:ping")
-include(":sync-test")
+include(":shared:arch-guard")
