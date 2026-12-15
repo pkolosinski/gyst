@@ -1,6 +1,6 @@
 # Bootstrap Step 4: Walking Skeleton Plan & Guidelines
 
-Status: in progress (`4.1a`–`4.1b` done; `4.1c` next). Written 2026-12-15.
+Status: in progress (`4.1a`–`4.1c` done; `4.2a` next). Written 2026-12-15.
 Parent plan: `docs/work/2026-12-09-agent-workflow.md` (§9 step 4).
 
 This file is self-contained: a fresh session can execute any checkpoint below without the conversation that produced it.
@@ -67,7 +67,7 @@ Why `ping` instead of `tasks`: `ping` (`id`, `label`, `done`, `updated_at`) exer
 |---|---|---|
 | `4.1a` | Local CLI Check & Quiet `justfile` Skeleton | done |
 | `4.1b` | Root Gradle Init, Newest Version Catalog & Static Analysis | done |
-| `4.1c` | Shared `:shared:contract` Module & `contracts/openapi.yaml` | pending |
+| `4.1c` | Shared `:shared:contract` Module & `contracts/openapi.yaml` | done |
 | `4.2a` | Docker Compose (`PostgreSQL` + `PowerSync` Open Edition) | pending |
 | `4.2b` | Ktor Server App Shell, Structured Logs & Local JWKS/JWT Auth | pending |
 | `4.2c` | Flyway Migration + jOOQ Codegen + Testcontainers Base | pending |
@@ -81,7 +81,7 @@ Why `ping` instead of `tasks`: `ping` (`id`, `label`, `done`, `updated_at`) exer
 | `4.5a` | Headless Multi-Client Sync Scenario Test (`:sync-test`) | pending |
 | `4.5b` | `just new-module`, Lefthook, GitHub Actions CI & Docs | pending |
 
-Next step: `4.1c` (note: `maestro` and `lefthook` CLI installations deferred until `4.4c` and `4.5b`)
+Next step: `4.2a` (note: `maestro` and `lefthook` CLI installations deferred until `4.4c` and `4.5b`)
 
 ---
 

@@ -17,4 +17,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "gyst"
 
+include(":shared")
 include(":shared:arch-guard")
+include(":shared:contract")

@@ -8,42 +8,55 @@ paths:
       operationId: getHealth
       responses:
         "200":
-          description: Service health status
+          description: Server is up
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthResponse"
-  /api/auth/token:
-    post:
-      operationId: issueToken
+  /.well-known/jwks.json:
+    get:
+      operationId: getJwks
       responses:
         "200":
-          description: Local PowerSync JWT
+          description: Public keys used to verify PowerSync tokens
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/TokenResponse"
+                $ref: "#/components/schemas/Jwks"
+  /api/auth/powersync-token:
+    get:
+      operationId: getPowerSyncToken
+      responses:
+        "200":
+          description: Short-lived JWT for the PowerSync service
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PowerSyncTokenResponse"
   /api/pings:
     get:
       operationId: listPings
       responses:
         "200":
-          description: All pings ordered by updatedAt desc
+          description: All pings
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/PingDto"
+                  $ref: "#/components/schemas/Ping"
   /api/pings/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Ulid"
     put:
       operationId: upsertPing
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
+      description: >-
+        Idempotent create-or-update. If the stored updatedAt is newer than the
+        request's updatedAt, the write is ignored and 200 is still returned.
       requestBody:
         required: true
         content:
@@ -52,63 +65,62 @@ paths:
               $ref: "#/components/schemas/UpsertPingRequest"
       responses:
         "200":
-          description: Upserted ping (LWW by updatedAt)
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PingDto"
+          description: Applied, or ignored as stale
     delete:
       operationId: deletePing
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
       responses:
-        "204":
-          description: Deleted
+        "200":
+          description: Deleted, or already absent
 components:
   schemas:
+    Ulid:
+      type: string
+      pattern: "^[0-9A-HJKMNP-TV-Z]{26}$"
     HealthResponse:
       type: object
-      required:
-        - status
+      required: [status]
       properties:
         status:
           type: string
-    TokenResponse:
+    Jwks:
       type: object
-      required:
-        - token
-        - userId
+      required: [keys]
+      properties:
+        keys:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+    PowerSyncTokenResponse:
+      type: object
+      required: [token, expiresAt]
       properties:
         token:
           type: string
-        userId:
+        expiresAt:
           type: string
-    PingDto:
+          format: date-time
+    Ping:
       type: object
-      required:
-        - id
-        - message
-        - updatedAt
+      required: [id, label, done, updatedAt]
       properties:
         id:
+          $ref: "#/components/schemas/Ulid"
+        label:
           type: string
-        message:
-          type: string
+        done:
+          type: boolean
         updatedAt:
-          type: integer
-          format: int64
+          type: string
+          format: date-time
     UpsertPingRequest:
       type: object
-      required:
-        - message
-        - updatedAt
+      required: [label, done, updatedAt]
       properties:
-        message:
+        label:
           type: string
+        done:
+          type: boolean
         updatedAt:
-          type: integer
-          format: int64
+          type: string
+          format: date-time
