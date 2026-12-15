@@ -21,6 +21,18 @@ check:
     @./scripts/run-quiet.sh "workspace config" test -x scripts/run-quiet.sh -a -f .env.example
     @./scripts/run-quiet.sh "gradle check" ./gradlew check --quiet
 
+# Start PostgreSQL + PowerSync and wait until they are healthy
+up:
+    @./scripts/run-quiet.sh "compose up" docker compose up --detach --wait --wait-timeout 120
+
+# Stop the stack; pass -v to also drop data volumes
+down *args:
+    @docker compose down {{ args }}
+
+# Show recent container logs (optionally for specific services)
+logs *services:
+    @docker compose logs --tail=200 {{ services }}
+
 # Verify local toolchain and live runtime health
 smoke:
     @./scripts/run-quiet.sh "local cli toolchain" sh -c 'command -v docker >/dev/null && command -v java >/dev/null && command -v pnpm >/dev/null'

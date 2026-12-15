@@ -1,6 +1,6 @@
 # Bootstrap Step 4: Walking Skeleton Plan & Guidelines
 
-Status: in progress (`4.1a`–`4.1c` done; `4.2a` next). Written 2026-12-15.
+Status: in progress (`4.1a`–`4.2a` done; `4.2b` next). Written 2026-12-15.
 Parent plan: `docs/work/2026-12-09-agent-workflow.md` (§9 step 4).
 
 This file is self-contained: a fresh session can execute any checkpoint below without the conversation that produced it.
@@ -68,7 +68,7 @@ Why `ping` instead of `tasks`: `ping` (`id`, `label`, `done`, `updated_at`) exer
 | `4.1a` | Local CLI Check & Quiet `justfile` Skeleton | done |
 | `4.1b` | Root Gradle Init, Newest Version Catalog & Static Analysis | done |
 | `4.1c` | Shared `:shared:contract` Module & `contracts/openapi.yaml` | done |
-| `4.2a` | Docker Compose (`PostgreSQL` + `PowerSync` Open Edition) | pending |
+| `4.2a` | Docker Compose (`PostgreSQL` + `PowerSync` Open Edition) | done |
 | `4.2b` | Ktor Server App Shell, Structured Logs & Local JWKS/JWT Auth | pending |
 | `4.2c` | Flyway Migration + jOOQ Codegen + Testcontainers Base | pending |
 | `4.2d` | Server `ping` Module, Integration Spec & OpenAPI Drift Spec | pending |
@@ -81,7 +81,7 @@ Why `ping` instead of `tasks`: `ping` (`id`, `label`, `done`, `updated_at`) exer
 | `4.5a` | Headless Multi-Client Sync Scenario Test (`:sync-test`) | pending |
 | `4.5b` | `just new-module`, Lefthook, GitHub Actions CI & Docs | pending |
 
-Next step: `4.2a` (note: `maestro` and `lefthook` CLI installations deferred until `4.4c` and `4.5b`)
+Next step: `4.2b` (note: `maestro` and `lefthook` CLI installations deferred until `4.4c` and `4.5b`)
 
 ---
 
@@ -133,10 +133,10 @@ Next step: `4.2a` (note: `maestro` and `lefthook` CLI installations deferred unt
 #### `4.2a` — Docker Compose (`PostgreSQL` + `PowerSync` Open Edition)
 - **Goal:** Run self-hosted PostgreSQL (logical replication + dual DBs) and PowerSync Service Open Edition (telemetry disabled) via Docker Compose.
 - **Ask first:** Creating `compose.yaml`.
-- **Files:** `compose.yaml`, `docker/postgres/init-dbs.sql`, `powersync/config.yaml`, `powersync/sync-rules.yaml`, `justfile` (`up`, `down`, `logs`).
+- **Files:** `compose.yaml`, `docker/postgres/init-dbs.sh`, `powersync/service.yaml`, `powersync/sync-config.yaml`, `justfile` (`up`, `down`, `logs`).
 - **Scope:**
-  - Newest stable `postgres` image configured with `wal_level=logical`; init script creates `gyst` (app DB) and `powersync` (bucket storage DB).
-  - Newest stable `journeyapps/powersync-service` Open Edition with `telemetry.disable_telemetry_sharing: true`, Postgres bucket storage, JWKS URI pointing to Ktor, and `sync-rules.yaml` replicating `pings`.
+  - `postgres:18.7` (Debian; exact pin, user decision) with `wal_level=logical`. Postgres 19 is out, but PowerSync Service CI only tests 11–18 (`powersync-service` `.github/workflows/test.yml`), so stay on 18.x until 19 is in that matrix. Init script creates the `powersync` publication, a read-only `powersync_role` replication role in `gyst`, and the `powersync` bucket storage DB owned by `powersync_storage`.
+  - `journeyapps/powersync-service:1.31.1` (newest stable; `1.32.0` is a GitHub pre-release with no Docker tag) Open Edition with `telemetry.disable_telemetry_sharing: true`, Postgres bucket storage, JWKS URI pointing to Ktor on the host (`host.docker.internal`), and a Sync Streams (`edition: 3`) `sync-config.yaml` replicating `pings`. File names follow current PowerSync docs (`sync_rules` is deprecated).
   - Wire `just up` (waits for healthchecks), `just down`, and `just logs`.
 - **Verify:** `just up` starts containers cleanly; `docker compose ps` shows healthy services.
 - **Gate:** Stop, paste output, wait for user acceptance, then commit.
