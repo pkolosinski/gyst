@@ -1,6 +1,26 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "formatter": true,
+  "mcp": {
+    "servers": {
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp",
+        "oauth": false,
+      },
+      "powersync": {
+        "type": "remote",
+        "url": "https://docs.powersync.com/mcp",
+        "oauth": false,
+      },
+    },
+  },
+  "references": {
+    "powersync-kotlin": {
+      "repository": "powersync-ja/powersync-kotlin",
+      "description": "Use when verifying PowerSync Kotlin SDK signatures, JVM vs Android database builders, or connector patterns",
+    },
+  },
   "permissions": [
     // Fresh start: only the vendored skills.
     { "action": "skill", "resource": "*", "effect": "deny" },
@@ -14,6 +34,7 @@
     { "action": "edit", "resource": "*migrations/*", "effect": "ask" },
     { "action": "edit", "resource": "*docs/decisions/*", "effect": "ask" },
     { "action": "edit", "resource": "*compose.yaml", "effect": "ask" },
+    { "action": "edit", "resource": ".editorconfig", "effect": "ask" },
     { "action": "shell", "resource": "pnpm add *", "effect": "ask" },
     { "action": "shell", "resource": "git push *", "effect": "ask" },
 

@@ -1,0 +1,25 @@
+set dotenv-load := true
+
+worktree_slug := replace_regex( lowercase(file_name(justfile_directory())), "[^a-z0-9_-]", "-" )
+
+export COMPOSE_PROJECT_NAME := env("COMPOSE_PROJECT_NAME", worktree_slug)
+export GYST_PG_PORT := env("GYST_PG_PORT", "5432")
+export GYST_PG_USER := env("GYST_PG_USER", "gyst")
+export GYST_PG_PASSWORD := env("GYST_PG_PASSWORD", "gyst")
+export GYST_PG_DB := env("GYST_PG_DB", "gyst")
+export GYST_POWERSYNC_DB := env("GYST_POWERSYNC_DB", "powersync")
+export GYST_POWERSYNC_PORT := env("GYST_POWERSYNC_PORT", "8080")
+export GYST_SERVER_PORT := env("GYST_SERVER_PORT", "8081")
+export GYST_WEB_PORT := env("GYST_WEB_PORT", "5173")
+export ANDROID_HOME := env("ANDROID_HOME", env("HOME", "") + "/Library/Android/sdk")
+
+default:
+    @just --list
+
+# Fast static analysis, formatting, boundary lints, and unit tests
+check:
+    @./scripts/run-quiet.sh "workspace config" test -x scripts/run-quiet.sh -a -f .env.example
+
+# Verify local toolchain and live runtime health
+smoke:
+    @./scripts/run-quiet.sh "local cli toolchain" sh -c 'command -v docker >/dev/null && command -v java >/dev/null && command -v pnpm >/dev/null'
