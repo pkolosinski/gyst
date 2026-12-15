@@ -33,6 +33,10 @@ down *args:
 logs *services:
     @docker compose logs --tail=200 {{ services }}
 
-# Verify local toolchain and live runtime health
+# Run the Ktor server in the foreground
+server:
+    ./gradlew :server:app:run
+
+# Verify local toolchain and live runtime health (requires `just up`)
 smoke:
-    @./scripts/run-quiet.sh "local cli toolchain" sh -c 'command -v docker >/dev/null && command -v java >/dev/null && command -v pnpm >/dev/null'
+    @./scripts/smoke.sh

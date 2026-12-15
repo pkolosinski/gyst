@@ -1,0 +1,7 @@
+ktor:
+  application:
+    modules:
+      - dev.pkolosinski.gyst.server.AppKt.module
+  deployment:
+    host: 0.0.0.0
+    port: ${GYST_SERVER_PORT:8081}

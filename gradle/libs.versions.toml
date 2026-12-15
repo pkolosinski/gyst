@@ -20,7 +20,7 @@ hikaricp = "7.1.0"
 postgresql = "42.7.15"
 logback = "1.6.8"
 logstash-logback-encoder = "9.0"
-nimbus-jose-jwt = "10.11.1"
+java-jwt = "4.6.2"
 ulid-creator = "5.2.4"
 kotest = "6.2.7"
 turbine = "1.2.1"
@@ -48,6 +48,7 @@ androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidx
 powersync-core = { module = "com.powersync:core", version.ref = "powersync" }
 
 ktor-server-core = { module = "io.ktor:ktor-server-core-jvm", version.ref = "ktor" }
+ktor-server-config-yaml = { module = "io.ktor:ktor-server-config-yaml-jvm", version.ref = "ktor" }
 ktor-server-netty = { module = "io.ktor:ktor-server-netty-jvm", version.ref = "ktor" }
 ktor-server-content-negotiation = { module = "io.ktor:ktor-server-content-negotiation-jvm", version.ref = "ktor" }
 ktor-server-call-logging = { module = "io.ktor:ktor-server-call-logging-jvm", version.ref = "ktor" }
@@ -72,7 +73,7 @@ postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" 
 
 logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
 logstash-logback-encoder = { module = "net.logstash.logback:logstash-logback-encoder", version.ref = "logstash-logback-encoder" }
-nimbus-jose-jwt = { module = "com.nimbusds:nimbus-jose-jwt", version.ref = "nimbus-jose-jwt" }
+java-jwt = { module = "com.auth0:java-jwt", version.ref = "java-jwt" }
 ulid-creator = { module = "com.github.f4b6a3:ulid-creator", version.ref = "ulid-creator" }
 
 kotest-runner-junit5 = { module = "io.kotest:kotest-runner-junit5-jvm", version.ref = "kotest" }
@@ -93,4 +94,5 @@ kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", versi
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 paparazzi = { id = "app.cash.paparazzi", version.ref = "paparazzi" }
 jooq-codegen = { id = "org.jooq.jooq-codegen-gradle", version.ref = "jooq" }
+ktor = { id = "io.ktor.plugin", version.ref = "ktor" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint-gradle" }
