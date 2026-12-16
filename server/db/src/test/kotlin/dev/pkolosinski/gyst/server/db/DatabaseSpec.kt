@@ -1,4 +1,4 @@
-package dev.pkolosinski.gyst.server
+package dev.pkolosinski.gyst.server.db
 
 import dev.pkolosinski.gyst.server.db.tables.references.PINGS
 import io.kotest.core.spec.style.FunSpec

@@ -1,4 +1,4 @@
-package dev.pkolosinski.gyst.server
+package dev.pkolosinski.gyst.server.db
 
 import org.jooq.DSLContext
 import org.jooq.SQLDialect

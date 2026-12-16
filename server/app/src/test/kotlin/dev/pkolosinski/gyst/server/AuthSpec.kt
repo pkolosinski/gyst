@@ -2,6 +2,7 @@ package dev.pkolosinski.gyst.server
 
 import com.auth0.jwt.JWT
 import com.auth0.jwt.algorithms.Algorithm
+import dev.pkolosinski.gyst.server.db.TestDatabase
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.ktor.client.request.get
@@ -22,7 +23,7 @@ class AuthSpec :
         test("health reports ok") {
             testApplication {
                 // given
-                application { module() }
+                application { appModule(TestDatabase.dsl) }
 
                 // when
                 val body = client.get("/health").bodyAsText()
@@ -35,7 +36,7 @@ class AuthSpec :
         test("issued token verifies against the published JWKS") {
             testApplication {
                 // given
-                application { module() }
+                application { appModule(TestDatabase.dsl) }
 
                 // when
                 val jwks = Json.parseToJsonElement(

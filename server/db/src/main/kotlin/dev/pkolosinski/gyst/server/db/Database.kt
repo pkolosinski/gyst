@@ -1,4 +1,4 @@
-package dev.pkolosinski.gyst.server
+package dev.pkolosinski.gyst.server.db
 
 import arrow.fx.coroutines.ResourceScope
 import com.zaxxer.hikari.HikariConfig
