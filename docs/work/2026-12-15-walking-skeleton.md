@@ -1,6 +1,6 @@
 # Bootstrap Step 4: Walking Skeleton Plan & Guidelines
 
-Status: in progress (`4.1a`–`4.2b` and `4.3a` done; `4.2c` pending). Written 2026-12-15.
+Status: in progress (`4.1a`–`4.2c` done; next `4.2c`). Written 2026-12-15.
 Parent plan: `docs/work/2026-12-09-agent-workflow.md` (§9 step 4).
 
 This file is self-contained: a fresh session can execute any checkpoint below without the conversation that produced it.
@@ -70,7 +70,7 @@ Why `ping` instead of `tasks`: `ping` (`id`, `label`, `done`, `updated_at`) exer
 | `4.1c` | Shared `:shared:contract` Module & `contracts/openapi.yaml` | done |
 | `4.2a` | Docker Compose (`PostgreSQL` + `PowerSync` Open Edition) | done |
 | `4.2b` | Ktor Server App Shell, Structured Logs & Local JWKS/JWT Auth | done |
-| `4.2c` | Flyway Migration + jOOQ Codegen + Testcontainers Base | pending |
+| `4.2c` | Flyway Migration + jOOQ Codegen + Testcontainers Base | done |
 | `4.2d` | Server `ping` Module, Integration Spec & OpenAPI Drift Spec | pending |
 | `4.3a` | Vite Scaffold, Newest Deps, Boundary Lint & OpenAPI Codegen | done (moved ahead of `4.2c`; accepted 2026-12-17) |
 | `4.3b` | Web `ping` Module | pending |
@@ -81,8 +81,7 @@ Why `ping` instead of `tasks`: `ping` (`id`, `label`, `done`, `updated_at`) exer
 | `4.5a` | Headless Multi-Client Sync Scenario Test (`:sync-test`) | pending |
 | `4.5b` | `just new-module`, Lefthook, GitHub Actions CI & Docs | pending |
 
-Next step: `4.2c` (note: `maestro` and `lefthook` CLI installations deferred until `4.4c` and `4.5b`). Note: agent sandbox has no network and no Docker, so ask the user to run `just up`, `just smoke` and `just check` and paste the output.
-Next step: `4.2c` — Flyway migration, jOOQ codegen, and Testcontainers base. Ask before creating `V1__ping.sql`. (`maestro` and `lefthook` CLI installations remain deferred until `4.4c` and `4.5b`.)
+Next step: `4.2d` (note: `maestro` and `lefthook` CLI installations deferred until `4.4c` and `4.5b`). Agent sandbox notes: Docker works when Docker Desktop is running (`just up`, `just down`, `just logs` are fine); Gradle downloads work; the Gradle ktlint *worker daemon* crashes with exit 139 in the sandbox (`ktlintCheck`/`ktlintFormat`/`just check` fail there), so after every backend change format with `./gradlew :<module>:ktlintExec -I scripts/ktlint-exec.init.gradle --no-configuration-cache` (plain `JavaExec`, same ktlint, formats in place), run `./gradlew check -x runKtlintCheckOverMainSourceSet -x runKtlintCheckOverTestSourceSet -x runKtlintCheckOverKotlinScripts`, and ask the user to run the full `just check`.
 
 ---
 

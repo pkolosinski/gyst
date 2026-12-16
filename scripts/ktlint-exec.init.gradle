@@ -1,0 +1,12 @@
+allprojects {
+    afterEvaluate {
+        if (plugins.hasPlugin("org.jlleitschuh.gradle.ktlint")) {
+            tasks.register("ktlintExec", JavaExec) {
+                classpath = configurations.getByName("ktlint")
+                mainClass = "com.pinterest.ktlint.Main"
+                args = ["-F", "src/**/*.kt", "*.kts"]
+                workingDir = projectDir
+            }
+        }
+    }
+}
