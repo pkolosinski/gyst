@@ -69,7 +69,7 @@ Why `ping` instead of `tasks`: `ping` (`id`, `label`, `done`, `updated_at`) exer
 | `4.1b` | Root Gradle Init, Newest Version Catalog & Static Analysis | done |
 | `4.1c` | Shared `:shared:contract` Module & `contracts/openapi.yaml` | done |
 | `4.2a` | Docker Compose (`PostgreSQL` + `PowerSync` Open Edition) | done |
-| `4.2b` | Ktor Server App Shell, Structured Logs & Local JWKS/JWT Auth | done (`just up`, `just smoke`, and `just check` passed; accepted 2026-12-17) |
+| `4.2b` | Ktor Server App Shell, Structured Logs & Local JWKS/JWT Auth | done |
 | `4.2c` | Flyway Migration + jOOQ Codegen + Testcontainers Base | pending |
 | `4.2d` | Server `ping` Module, Integration Spec & OpenAPI Drift Spec | pending |
 | `4.3a` | Vite Scaffold, Newest Deps, Boundary Lint & OpenAPI Codegen | done (moved ahead of `4.2c`; accepted 2026-12-17) |
@@ -81,6 +81,7 @@ Why `ping` instead of `tasks`: `ping` (`id`, `label`, `done`, `updated_at`) exer
 | `4.5a` | Headless Multi-Client Sync Scenario Test (`:sync-test`) | pending |
 | `4.5b` | `just new-module`, Lefthook, GitHub Actions CI & Docs | pending |
 
+Next step: `4.2c` (note: `maestro` and `lefthook` CLI installations deferred until `4.4c` and `4.5b`). Note: agent sandbox has no network and no Docker, so ask the user to run `just up`, `just smoke` and `just check` and paste the output.
 Next step: `4.2c` — Flyway migration, jOOQ codegen, and Testcontainers base. Ask before creating `V1__ping.sql`. (`maestro` and `lefthook` CLI installations remain deferred until `4.4c` and `4.5b`.)
 
 ---
