@@ -40,24 +40,23 @@ class PowerSyncTokenIssuer(
         algorithm = Algorithm.RSA256(publicKey, pair.private as RSAPrivateKey)
     }
 
-    fun jwks(): JsonObject =
-        buildJsonObject {
-            put(
-                "keys",
-                buildJsonArray {
-                    add(
-                        buildJsonObject {
-                            put("kty", "RSA")
-                            put("use", "sig")
-                            put("alg", "RS256")
-                            put("kid", keyId)
-                            put("n", publicKey.modulus.toBase64Url())
-                            put("e", publicKey.publicExponent.toBase64Url())
-                        },
-                    )
-                },
-            )
-        }
+    fun jwks(): JsonObject = buildJsonObject {
+        put(
+            "keys",
+            buildJsonArray {
+                add(
+                    buildJsonObject {
+                        put("kty", "RSA")
+                        put("use", "sig")
+                        put("alg", "RS256")
+                        put("kid", keyId)
+                        put("n", publicKey.modulus.toBase64Url())
+                        put("e", publicKey.publicExponent.toBase64Url())
+                    },
+                )
+            },
+        )
+    }
 
     fun issue(): PowerSyncTokenResponse {
         val issuedAt = clock.now()

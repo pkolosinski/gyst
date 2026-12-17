@@ -19,6 +19,7 @@ Contract changes must be explicit and machine-checked, and generated code must r
 
 Use a **shared Kotlin `:contract` Gradle module** for `server/` and `android/`, paired with a **committed OpenAPI spec** (`contracts/openapi.yaml`) that generates TypeScript types and fetch client for `web/`.
 
+- [ADR 0006](0006-web-codegen-and-lint.md) updates the web generator and fetch client choice to Orval.
 - A server test verifies that `contracts/openapi.yaml` matches the server's contract so web types cannot silently drift.
 - Generated TypeScript files live under a `generated/` directory and are never hand-edited.
 

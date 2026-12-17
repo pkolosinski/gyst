@@ -1,0 +1,39 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "oxc"],
+  "jsPlugins": ["eslint-plugin-boundaries"],
+  "ignorePatterns": ["src/generated/**"],
+  "settings": {
+    "boundaries/elements": [
+      { "type": "module", "pattern": "src/modules/*", "partialMatch": false },
+      { "type": "app", "pattern": "src", "partialMatch": false }
+    ],
+    "import/resolver": {
+      "typescript": true
+    }
+  },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/only-export-components": ["warn", { "allowConstantExport": true }],
+    "boundaries/dependencies": [
+      "error",
+      {
+        "default": "allow",
+        "policies": [
+          {
+            "disallow": { "to": { "element": { "type": "module" } } },
+            "message": "Import the capability from its public index.ts entry point."
+          },
+          {
+            "allow": { "to": { "element": { "type": "module", "fileInternalPath": "index.ts" } } }
+          },
+          {
+            "from": { "element": { "type": "module" } },
+            "disallow": { "to": { "element": { "type": "module" } } },
+            "message": "Compose sibling capabilities in App.tsx instead of importing one from another."
+          }
+        ]
+      }
+    ]
+  }
+}

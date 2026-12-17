@@ -41,6 +41,10 @@ bin/
 ### Mac OS ###
 .DS_Store
 
+### Vite ###
+/web/dist/
+/web/dist-ssr/
+
 ### pnpm ###
 .pnpm-store
 node_modules/
@@ -53,3 +57,4 @@ playwright-report/
 .env
 .env.*
 !.env.example
+local.properties

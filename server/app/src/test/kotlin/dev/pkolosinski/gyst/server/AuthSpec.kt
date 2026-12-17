@@ -38,8 +38,12 @@ class AuthSpec :
                 application { module() }
 
                 // when
-                val jwks = Json.parseToJsonElement(client.get("/.well-known/jwks.json").bodyAsText())
-                val tokenResponse = Json.parseToJsonElement(client.get("/api/auth/powersync-token").bodyAsText())
+                val jwks = Json.parseToJsonElement(
+                    client.get("/.well-known/jwks.json").bodyAsText(),
+                )
+                val tokenResponse = Json.parseToJsonElement(
+                    client.get("/api/auth/powersync-token").bodyAsText(),
+                )
 
                 // then
                 val key = jwks.jsonObject.getValue("keys").jsonArray.single().jsonObject

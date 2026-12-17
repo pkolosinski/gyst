@@ -1,6 +1,6 @@
 # Bootstrap Step 4: Walking Skeleton Plan & Guidelines
 
-Status: in progress (`4.1a`–`4.2b` done; `4.2c` pending). Written 2026-12-15.
+Status: in progress (`4.1a`–`4.2b` and `4.3a` done; `4.2c` pending). Written 2026-12-15.
 Parent plan: `docs/work/2026-12-09-agent-workflow.md` (§9 step 4).
 
 This file is self-contained: a fresh session can execute any checkpoint below without the conversation that produced it.
@@ -44,7 +44,7 @@ Why `ping` instead of `tasks`: `ping` (`id`, `label`, `done`, `updated_at`) exer
    - Batch edits to any `ask`-gated file (`libs.versions.toml`, `settings.gradle.kts`, `package.json`, `compose.yaml`, `migrations/*`) into a single pass per checkpoint.
 4. **Anti-Bloat & Flat Modules (1–3 Files):**
    - **Server (`:server:modules:<cap>`):** `<Cap>Module.kt` holds `fun Route.<cap>Module(db: DSLContext)` + handlers/jOOQ queries in one flat package; split an `internal` file only past ~150 lines.
-   - **Web (`web/src/modules/<cap>/`):** `index.ts` (public export) + `<Cap>Section.tsx` (component + co-located `useQuery`/`useMutation` on the generated `openapi-fetch` client). No UI component library, router, or i18n in Step 4.
+   - **Web (`web/src/modules/<cap>/`):** `index.ts` (public export) + `<Cap>Section.tsx` (component + co-located `useQuery`/`useMutation` on Orval-generated fetch functions). No UI component library, router, or i18n in Step 4.
    - **Android (`:android:modules:<cap>`):** `<Cap>Screen.kt` (public `@Composable` entry point) + `internal` PowerSync state/repository file.
    - **Forbidden without a second real implementation:** `*Facade`, `*Service`, `*UseCase`, `*CommandRoutes`/`*QueryRoutes` splits, `*WriteStore`/`*ReadStore` interfaces, `InMemory*Store`, one-file-per-hook (`useCreateX.ts`).
 5. **Testing & Comments:**
@@ -53,7 +53,7 @@ Why `ping` instead of `tasks`: `ping` (`id`, `label`, `done`, `updated_at`) exer
    - Server integration specs share one singleton Testcontainers PostgreSQL instance per JVM test run (`TRUNCATE ... CASCADE` in `beforeEach`).
 6. **Sync, jOOQ & Contract Lockstep:**
    - Write endpoints use ULIDs and `updated_at` (`TIMESTAMPTZ`). When an incoming mutation is older than stored data (`incoming.updated_at < stored.updated_at`), the server **ignores the stale update and returns `200 OK`** so PowerSync completes the local CRUD transaction and streams the winning server state back down.
-   - `just check` verifies zero drift across Ktor routes ↔ `contracts/openapi.yaml` ↔ `web/src/generated/api.d.ts`.
+   - `just check` verifies zero drift across Ktor routes ↔ `contracts/openapi.yaml` ↔ `web/src/generated/api.ts` once `4.2d` adds the server-side check.
 7. **Backpressure & Actionable Lint Errors:**
    - Every `just check` step runs through `scripts/run-quiet.sh` (`✓ <step>` on pass, full output + immediate stop on fail).
    - Every custom Konsist test and `eslint-plugin-boundaries` rule includes a 1-sentence error message explaining how to fix the violation.
@@ -72,7 +72,7 @@ Why `ping` instead of `tasks`: `ping` (`id`, `label`, `done`, `updated_at`) exer
 | `4.2b` | Ktor Server App Shell, Structured Logs & Local JWKS/JWT Auth | done (`just up`, `just smoke`, and `just check` passed; accepted 2026-12-17) |
 | `4.2c` | Flyway Migration + jOOQ Codegen + Testcontainers Base | pending |
 | `4.2d` | Server `ping` Module, Integration Spec & OpenAPI Drift Spec | pending |
-| `4.3a` | Vite Scaffold, Newest Deps, Boundary Lint & OpenAPI Codegen | pending |
+| `4.3a` | Vite Scaffold, Newest Deps, Boundary Lint & OpenAPI Codegen | done (moved ahead of `4.2c`; accepted 2026-12-17) |
 | `4.3b` | Web `ping` Module | pending |
 | `4.3c` | Playwright Setup & Web E2E | pending |
 | `4.4a` | Android App Shell & Paparazzi Smoke | pending |
@@ -180,15 +180,17 @@ Next step: `4.2c` — Flyway migration, jOOQ codegen, and Testcontainers base. A
 ### Phase 4.3 — Web App
 
 #### `4.3a` — Vite Scaffold, Newest Deps, Boundary Lint & OpenAPI Codegen
-- **Goal:** Initialize `web/` via official Vite CLI, add newest packages, enforce module boundaries via ESLint, and generate TypeScript API types from `contracts/openapi.yaml`.
+- **Goal:** Initialize `web/` via official Vite CLI, add newest packages, enforce module boundaries via Oxlint, and generate TypeScript API types and fetch functions from `contracts/openapi.yaml` ([ADR 0006](../decisions/0006-web-codegen-and-lint.md)).
 - **Ask first:** Running `pnpm create vite`; editing `web/package.json` / running `pnpm add`.
-- **Files:** `web/AGENTS.md`, `web/package.json`, `web/tsconfig*.json`, `web/vite.config.ts`, `web/eslint.config.js`, `web/src/generated/api.d.ts`, `web/src/shared/apiClient.ts`, `justfile`.
+- **Files:** `web/AGENTS.md`, `web/package.json`, `web/pnpm-lock.yaml`, `web/pnpm-workspace.yaml`, `web/tsconfig*.json`, `web/vite.config.ts`, `web/.oxlintrc.json`, `web/orval.config.ts`, `web/src/generated/api.ts`, `justfile`.
 - **Scope:**
-  - Scaffold `web/` using `pnpm create vite` (`react-ts` template).
-  - Add newest versions of `@tanstack/react-query`, `openapi-fetch`, `ulid`, and dev dependencies `openapi-typescript`, `eslint`, `eslint-plugin-boundaries`, `vitest`.
-  - Configure `eslint-plugin-boundaries` so `src/modules/<cap>/*` internals are private (`index.ts` is the sole public entry point) and modules cannot import sibling modules, with remediation hints in rule messages.
-  - Generate `web/src/generated/api.d.ts` and add OpenAPI TS drift check + `pnpm lint` + `pnpm typecheck` to `just check`.
+  - User scaffolds `web/` using `pnpm create vite` (`react-ts` template with Oxlint).
+  - Add newest versions of `@tanstack/react-query`, `ulid`, and dev dependencies `orval`, `vitest`, `eslint-plugin-boundaries`, and `eslint-import-resolver-typescript`.
+  - Load `eslint-plugin-boundaries` in Oxlint so `src/modules/<cap>/*` internals are private (`index.ts` is the sole public entry point) and modules cannot import sibling modules, with remediation hints in rule messages.
+  - Generate `web/src/generated/api.ts` with Orval and add OpenAPI drift check + `pnpm lint` + `pnpm typecheck` to `just check`. Proxy development API requests to Ktor using the shared environment ports.
+  - Format web files and sort imports with Prettier, excluding Orval output and the pnpm lockfile. Run formatting after each web change and verify it in `just check`.
 - **Verify:** `just check` passes.
+- **Verification:** `just check`, `just smoke`, `pnpm build`, and a fresh frozen web install passed. Temporary checks confirmed that Oxlint accepts public entry points from the app and rejects private and sibling imports, Orval detects a changed spec, Vite proxies `/health` to Ktor on the configured ports, and Prettier sorts imports while preserving side-effect import order.
 - **Gate:** Stop, paste output, wait for user acceptance, then commit.
 
 #### `4.3b` — Web `ping` Module
@@ -196,7 +198,7 @@ Next step: `4.2c` — Flyway migration, jOOQ codegen, and Testcontainers base. A
 - **Files:** `web/src/modules/ping/index.ts`, `web/src/modules/ping/PingSection.tsx`, `web/src/App.tsx`.
 - **Scope:**
   - Plain semantic HTML + minimal CSS (no component framework before Step 5).
-  - List pings, create ping (client ULID + `updatedAt`), toggle `done`, delete ping via TanStack Query + `openapi-fetch`.
+  - List pings, create ping (client ULID + `updatedAt`), toggle `done`, delete ping via TanStack Query and Orval-generated fetch functions.
   - Surface a clear disconnected banner and disable/guard mutations honestly when Ktor is unreachable (ADR 0004).
 - **Verify:** `just check` passes; app renders cleanly against `just up`.
 - **Gate:** Stop, paste output, wait for user acceptance, then commit.

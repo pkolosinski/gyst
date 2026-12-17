@@ -20,6 +20,10 @@ default:
 check:
     @./scripts/run-quiet.sh "workspace config" test -x scripts/run-quiet.sh -a -f .env.example
     @./scripts/run-quiet.sh "gradle check" ./gradlew check --quiet
+    @./scripts/run-quiet.sh "web OpenAPI drift" pnpm --dir web run api:check
+    @./scripts/run-quiet.sh "web format" pnpm --dir web run format:check
+    @./scripts/run-quiet.sh "web lint" pnpm --dir web run lint
+    @./scripts/run-quiet.sh "web typecheck" pnpm --dir web run typecheck
 
 # Start PostgreSQL + PowerSync and wait until they are healthy
 up:

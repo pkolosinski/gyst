@@ -1,6 +1,6 @@
 # Architecture
 
-One-page map of GYST's system architecture. Rationale and alternatives live in `docs/decisions/0001–0005`.
+One-page map of GYST's system architecture. Rationale and alternatives live in `docs/decisions/`.
 
 ## Apps & Runtime
 
@@ -10,7 +10,7 @@ One-page map of GYST's system architecture. Rationale and alternatives live in `
 | PowerSync Service | Self-hosted Open Edition (`disable_telemetry_sharing: true`) | Streams PostgreSQL logical replication (`wal_level = logical`) to Android clients in real time. Uses a separate database on the same Postgres instance for bucket storage. |
 | `android/` | Kotlin, Jetpack Compose, PowerSync Kotlin SDK (SQLite) | Offline-first mobile app. Reads reactively (`Flow`) from local SQLite; writes locally and uploads queued mutations to Ktor via `uploadData()`. |
 | `web/` | React, TypeScript, TanStack Query | Online-only desktop browser app. Reads and writes directly against Ktor HTTP endpoints and surfaces disconnected state honestly. |
-| `:contract` | Shared Kotlin Gradle module + `contracts/openapi.yaml` | `@Serializable` DTOs shared natively by `server/` and `android/`; `openapi.yaml` (drift-checked by a server test) generates TypeScript types/client for `web/` under `generated/`. |
+| `:contract` | Shared Kotlin Gradle module + `contracts/openapi.yaml` | `@Serializable` DTOs shared natively by `server/` and `android/`; Orval generates web types and native-fetch functions from `openapi.yaml` under `web/src/generated/`. A server test checks routes against the spec. |
 
 ## Data & Sync Flow
 
@@ -28,8 +28,8 @@ Web (online-only) ────────────────────�
 
 ## Module Boundaries & Evolution
 
-- **One module = one capability** in every app (`server/modules/<cap>/`, `android/modules/<cap>/`, `web/modules/<cap>/`), each with one public entry point.
+- **One module = one capability** in every app (`server/modules/<cap>/`, `android/modules/<cap>/`, `web/src/modules/<cap>/`), each with one public entry point.
 - **Boundary enforcement (lint only):**
   - Kotlin (`server/`, `android/`): one Gradle module per capability + a Konsist test enforcing public-API-only cross-module access.
-  - Web (`web/`): `eslint-plugin-boundaries` (or `dependency-cruiser`).
+  - Web (`web/`): Oxlint with `eslint-plugin-boundaries` enforces public entry points and forbids sibling capability imports.
 - **Design for deletion:** Capability modules are rebuilt from `docs/capabilities/<name>.md` when requirements change. Persisted schemas (Flyway migrations) and the `:contract` / `openapi.yaml` boundary evolve only through explicit migrations.
