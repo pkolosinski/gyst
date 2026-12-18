@@ -1,0 +1,74 @@
+.pings {
+    max-inline-size: 34rem;
+    margin: clamp(2rem, 8vw, 5rem) auto;
+    padding-inline: 1rem;
+}
+
+.pings h1 {
+    margin: 0 0 1.25rem;
+    font-size: 2rem;
+}
+
+.ping-notice {
+    margin-block-end: 1rem;
+    padding: 0.75rem 1rem;
+    border-inline-start: 4px solid #956000;
+    background: #fff2d6;
+}
+
+.ping-notice p {
+    margin: 0 0 0.5rem;
+}
+
+.ping-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem;
+}
+
+.ping-form label {
+    grid-column: 1 / -1;
+    font-weight: 600;
+}
+
+.pings button,
+.ping-form input {
+    padding: 0.375rem 0.625rem;
+    border: 1px solid #627680;
+    border-radius: 0.25rem;
+    color: inherit;
+    background: white;
+}
+
+.ping-form button:not(:disabled) {
+    border-color: #164f70;
+    color: white;
+    background: #164f70;
+}
+
+.pings button:disabled {
+    color: #526371;
+    background: #e6edf2;
+}
+
+.ping-list {
+    margin: 1.5rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ping-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.625rem 0;
+    border-block-start: 1px solid #c8d6dd;
+}
+
+.ping-list label {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    overflow-wrap: anywhere;
+}
