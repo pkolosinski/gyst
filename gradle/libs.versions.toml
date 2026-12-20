@@ -8,14 +8,15 @@ kotlinx-serialization = "1.13.0"
 
 # Android
 agp = "9.5.3"
-android-compileSdk = "36"
+android-compileSdk = "37"
+android-compileSdkMinor = "1"
 android-minSdk = "26"
-android-targetSdk = "36"
+android-targetSdk = "33"
 androidx-activity-compose = "1.13.0"
 androidx-core = "1.19.1"
 androidx-lifecycle = "2.11.1"
 compose-bom = "2026.12.00"
-paparazzi = "2.0.0-alpha05.1"
+paparazzi = "2.0.0-alpha06"
 
 # Ktor
 ktor = "3.6.2"

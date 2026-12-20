@@ -1,6 +1,6 @@
 # Bootstrap Step 4: Walking Skeleton Plan & Guidelines
 
-Status: in progress (`4.1a`–`4.3c` done; next `4.4a`). Written 2026-12-15.
+Status: in progress (`4.1a`–`4.4a` done; next `4.4b`). Written 2026-12-15.
 Parent plan: `docs/work/2026-12-09-agent-workflow.md` (§9 step 4).
 
 This file is self-contained: a fresh session can execute any checkpoint below without the conversation that produced it.
@@ -75,13 +75,13 @@ Why `ping` instead of `tasks`: `ping` (`id`, `label`, `done`, `updated_at`) exer
 | `4.3a` | Vite Scaffold, Newest Deps, Boundary Lint & OpenAPI Codegen | done (moved ahead of `4.2c`; accepted 2026-12-17) |
 | `4.3b` | Web `ping` Module | done (accepted 2026-12-20) |
 | `4.3c` | Playwright Setup & Web E2E | done (accepted 2026-12-20) |
-| `4.4a` | Android App Shell & Paparazzi Smoke | pending |
+| `4.4a` | Android App Shell & Paparazzi Smoke | done (accepted 2026-12-20) |
 | `4.4b` | Shared `:sync-client` PowerSync Infrastructure | pending |
 | `4.4c` | Android `ping` Module, Paparazzi Snapshots & Maestro Flow | pending |
 | `4.5a` | Headless Multi-Client Sync Scenario Test (`:sync-test`) | pending |
 | `4.5b` | `just new-module`, Lefthook, GitHub Actions CI & Docs | pending |
 
-Next step: `4.4a` — Android App Shell & Paparazzi Smoke.
+Next step: `4.4b` — Shared `:sync-client` PowerSync Infrastructure.
 
 `4.2d` deviation (user-approved): migrations, jOOQ codegen, `Database.kt` and `TestDatabase` moved into new `:server:db` (testFixtures) so `:server:modules:ping` can use generated jOOQ code without a cycle with `:server:app`. Maestro and Lefthook installations are deferred until `4.4c` and `4.5b`.
 
@@ -235,6 +235,13 @@ Next step: `4.4a` — Android App Shell & Paparazzi Smoke.
   - Configure Paparazzi and wire `just screenshot` (`recordPaparazziDebug` / `verifyPaparazziDebug` in `just check`).
   - Confirm root Konsist rules inspect `:android:*` sources.
 - **Verify:** `just screenshot` and `just check` pass.
+- **Verification (2026-12-20):** `just screenshot`, `just check`, and `just smoke` passed. The
+  debug APK declares target SDK 33 (user choice); compile SDK 37.1 is required by the Compose
+  BOM. Paparazzi `2.0.0-alpha06` rendered the app shell and verified its golden. Generated
+  `BuildConfig` values confirmed emulator defaults, port overrides, LAN environment values, and
+  Gradle property precedence. Konsist rejected a temporary Android spec that did not extend
+  `FunSpec`, and passed after the probe was removed. The first APK build installed SDK 37.1 and
+  hit a Gradle daemon metaspace limit; a retry with a temporary JVM memory override succeeded.
 - **Gate:** Stop, paste output, wait for user acceptance, then commit.
 
 #### `4.4b` — Shared `:sync-client` PowerSync Infrastructure
