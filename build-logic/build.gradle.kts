@@ -8,4 +8,5 @@ fun pluginDep(plugin: Provider<PluginDependency>): Provider<String> =
 dependencies {
     implementation(pluginDep(libs.plugins.kotlin.jvm))
     implementation(pluginDep(libs.plugins.ktlint))
+    implementation(pluginDep(libs.plugins.android.kotlin.multiplatform.library))
 }

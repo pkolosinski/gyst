@@ -1,6 +1,6 @@
 # Bootstrap Step 4: Walking Skeleton Plan & Guidelines
 
-Status: in progress (`4.1a`–`4.4a` done; next `4.4b`). Written 2026-12-15.
+Status: in progress (`4.1a`–`4.4b` done; next `4.4c`). Written 2026-12-15.
 Parent plan: `docs/work/2026-12-09-agent-workflow.md` (§9 step 4).
 
 This file is self-contained: a fresh session can execute any checkpoint below without the conversation that produced it.
@@ -18,7 +18,7 @@ Why `ping` instead of `tasks`: `ping` (`id`, `label`, `done`, `updated_at`) exer
 ## 2. Architecture & Stack Decisions (Step 4)
 
 1. **Gradle & Module Sharing (`:shared` container + `:sync-client`):**
-   - Single root Gradle multi-project build (`dev.pkolosinski.gyst`, no root `build.gradle.kts`, JVM 25 toolchain): `:shared:arch-guard`, `:shared:contract`, `:sync-client`, `:server:app`, `:server:modules:<cap>`, `:android:app`, `:android:modules:<cap>`, `:sync-test` (`:shared` is a container only and must never have its own `src`).
+   - Single root Gradle multi-project build (`dev.pkolosinski.gyst`, JVM 25 toolchain): `:shared:arch-guard`, `:shared:contract`, `:sync-client`, `:server:app`, `:server:modules:<cap>`, `:android:app`, `:android:modules:<cap>`, `:sync-test` (`:shared` is a container only and must never have its own `src`). The root `build.gradle.kts` anchors the shared Kotlin plugin classpath (approved in `4.4b`).
    - Capability modules stay separate between server (`:server:modules:<cap>`) and Android (`:android:modules:<cap>`), sharing wire DTOs/value types through `:shared:contract`.
    - `:sync-client` is a small Kotlin Multiplatform (`jvm` + `android`) infrastructure module holding `AppSchema` and `GystBackendConnector` (`com.powersync:core`), so `:android:app` and the headless JVM `:sync-test` execute the exact same sync code.
 2. **Server SQL:** **Flyway + jOOQ**. Flyway `.sql` migrations are the single schema source of truth; jOOQ Kotlin classes generate into `build/generated/source/jooq` (gitignored, never hand-edited).
@@ -76,12 +76,12 @@ Why `ping` instead of `tasks`: `ping` (`id`, `label`, `done`, `updated_at`) exer
 | `4.3b` | Web `ping` Module | done (accepted 2026-12-20) |
 | `4.3c` | Playwright Setup & Web E2E | done (accepted 2026-12-20) |
 | `4.4a` | Android App Shell & Paparazzi Smoke | done (accepted 2026-12-20) |
-| `4.4b` | Shared `:sync-client` PowerSync Infrastructure | pending |
+| `4.4b` | Shared `:sync-client` PowerSync Infrastructure | done (accepted 2026-12-20) |
 | `4.4c` | Android `ping` Module, Paparazzi Snapshots & Maestro Flow | pending |
 | `4.5a` | Headless Multi-Client Sync Scenario Test (`:sync-test`) | pending |
 | `4.5b` | `just new-module`, Lefthook, GitHub Actions CI & Docs | pending |
 
-Next step: `4.4b` — Shared `:sync-client` PowerSync Infrastructure.
+Next step: `4.4c` — Android `ping` Module, Paparazzi Snapshots & Maestro Flow.
 
 `4.2d` deviation (user-approved): migrations, jOOQ codegen, `Database.kt` and `TestDatabase` moved into new `:server:db` (testFixtures) so `:server:modules:ping` can use generated jOOQ code without a cycle with `:server:app`. Maestro and Lefthook installations are deferred until `4.4c` and `4.5b`.
 
@@ -252,6 +252,15 @@ Next step: `4.4b` — Shared `:sync-client` PowerSync Infrastructure.
   - `AppSchema` defining `pings` (`label`, `done`, `updated_at`; PowerSync provides `id TEXT PRIMARY KEY`).
   - `GystBackendConnector` using Ktor client: `fetchCredentials()` calls `/api/auth/powersync-token`; `uploadData()` iterates `database.getNextCrudTransaction()`, sends `PUT`/`DELETE /api/pings/{id}`, and calls `tx.complete()`.
 - **Verify:** `just check` passes.
+- **Implementation:** The shared schema and connector use the existing DTOs from `:shared:contract`
+  on JVM and Android. The connector reconstructs a full PUT from the queued values for a partial
+  SQLite update and completes a transaction only after all of its requests succeed. The approved
+  root `build.gradle.kts` resolved duplicate Kotlin plugin loading. Ktor was updated to 3.6.3.
+- **Verification (2026-12-20):** The Android target compiled, all three connector JVM specs
+  passed against a real local PowerSync SQLite database and a Ktor mock HTTP engine, and the shared
+  contract specs passed. `just check`, `just smoke`, and both Chromium tests in `just e2e-web`
+  passed with a temporary `GRADLE_OPTS` override (`-Xmx1536m -XX:MaxMetaspaceSize=768m`) after the
+  first full build exhausted the daemon's default metaspace. Plain `just check` then passed too.
 - **Gate:** Stop, paste output, wait for user acceptance, then commit.
 
 #### `4.4c` — Android `ping` Module, Paparazzi Snapshots & Maestro Flow

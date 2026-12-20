@@ -1,8 +1,14 @@
 plugins {
-    id("gyst.kotlin-jvm")
+    id("gyst.kotlin-multiplatform")
     alias(libs.plugins.kotlin.serialization)
 }
 
-dependencies {
-    implementation(libs.kotlinx.serialization.json)
+kotlin {
+    android {
+        namespace = "dev.pkolosinski.gyst.contract"
+    }
+
+    sourceSets.commonMain.dependencies {
+        implementation(libs.kotlinx.serialization.json)
+    }
 }
