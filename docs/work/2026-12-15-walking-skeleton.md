@@ -91,6 +91,8 @@ Next step: `4.5a` — Headless Multi-Client Sync Scenario Test.
 
 2026-12-20 — Verification in a working OpenCode shell: plain `just check` and `just smoke` passed; `./gradlew check --rerun-tasks --console=plain` executed 59 tasks and passed 19 tests. The audit found remaining gaps in accepted checkpoints: `4.1b` checks capability imports but does not check Gradle project dependencies, `4.2d` checks OpenAPI paths and methods but does not check schema parity, and `4.2b` left a private-key file tracked in Git that the current in-memory issuer does not use.
 
+The affected shell also returned `ENOTFOUND` for `registry.npmjs.org` during the web OpenAPI check. pnpm could not verify the lockfile against its supply-chain policies because registry lookups failed.
+
 ## 5. Checkpoint Briefs
 
 ### Phase 4.1 — Workspace, Root Gradle & Contract
