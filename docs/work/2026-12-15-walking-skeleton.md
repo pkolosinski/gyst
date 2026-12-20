@@ -1,6 +1,6 @@
 # Bootstrap Step 4: Walking Skeleton Plan & Guidelines
 
-Status: in progress (`4.1a`–`4.3b` done; next `4.3c`). Written 2026-12-15.
+Status: in progress (`4.1a`–`4.3c` done; next `4.4a`). Written 2026-12-15.
 Parent plan: `docs/work/2026-12-09-agent-workflow.md` (§9 step 4).
 
 This file is self-contained: a fresh session can execute any checkpoint below without the conversation that produced it.
@@ -74,14 +74,14 @@ Why `ping` instead of `tasks`: `ping` (`id`, `label`, `done`, `updated_at`) exer
 | `4.2d` | Server `ping` Module, Integration Spec & OpenAPI Drift Spec | done |
 | `4.3a` | Vite Scaffold, Newest Deps, Boundary Lint & OpenAPI Codegen | done (moved ahead of `4.2c`; accepted 2026-12-17) |
 | `4.3b` | Web `ping` Module | done (accepted 2026-12-20) |
-| `4.3c` | Playwright Setup & Web E2E | pending |
+| `4.3c` | Playwright Setup & Web E2E | done (accepted 2026-12-20) |
 | `4.4a` | Android App Shell & Paparazzi Smoke | pending |
 | `4.4b` | Shared `:sync-client` PowerSync Infrastructure | pending |
 | `4.4c` | Android `ping` Module, Paparazzi Snapshots & Maestro Flow | pending |
 | `4.5a` | Headless Multi-Client Sync Scenario Test (`:sync-test`) | pending |
 | `4.5b` | `just new-module`, Lefthook, GitHub Actions CI & Docs | pending |
 
-Next step: `4.3c` — Playwright Setup & Web E2E. Ask before running the initializer or browser install, changing `web/package.json`, or registering the Playwright MCP.
+Next step: `4.4a` — Android App Shell & Paparazzi Smoke.
 
 `4.2d` deviation (user-approved): migrations, jOOQ codegen, `Database.kt` and `TestDatabase` moved into new `:server:db` (testFixtures) so `:server:modules:ping` can use generated jOOQ code without a cycle with `:server:app`. Maestro and Lefthook installations are deferred until `4.4c` and `4.5b`.
 
@@ -219,6 +219,7 @@ Next step: `4.3c` — Playwright Setup & Web E2E. Ask before running the initial
   - Test 1: Create and toggle a ping, reload page, assert state persisted in PostgreSQL.
   - Test 2: Simulate unreachable API / network failure and assert the disconnected state is shown instead of silent optimistic success.
 - **Verify:** `just up && just e2e-web && just check` pass; `opencode mcp list` shows `playwright` connected.
+- **Verification (2026-12-20):** `just up && just e2e-web && just check` passed; both Chromium tests passed against the live stack. `GYST_WEB_PORT=15173 GYST_SERVER_PORT=18081 just e2e-web` also passed. `opencode mcp list` showed `playwright` connected. The official initializer was run without an explicit version, and only Chromium was installed.
 - **Gate:** Stop, paste output, wait for user acceptance, then commit.
 
 ---

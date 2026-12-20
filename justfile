@@ -41,6 +41,10 @@ logs *services:
 server:
     ./gradlew :server:app:run
 
+# Run Playwright against the live web and server apps (requires `just up`)
+e2e-web:
+    pnpm --dir web exec playwright test
+
 # Verify local toolchain and live runtime health (requires `just up`)
 smoke:
     @./scripts/smoke.sh

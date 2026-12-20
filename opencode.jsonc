@@ -13,6 +13,10 @@
         "url": "https://docs.powersync.com/mcp",
         "oauth": false,
       },
+      "playwright": {
+        "type": "local",
+        "command": ["npx", "-y", "@playwright/mcp@latest"],
+      },
     },
   },
   "references": {

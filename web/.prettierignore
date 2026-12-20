@@ -1,4 +1,5 @@
 src/generated/
 dist/
 dist-ssr/
+test-results/
 pnpm-lock.yaml
