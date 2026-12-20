@@ -1,6 +1,6 @@
 # Bootstrap Step 4: Walking Skeleton Plan & Guidelines
 
-Status: in progress (`4.1a`–`4.4b` done; next `4.4c`). Written 2026-12-15.
+Status: in progress (`4.1a`–`4.4c` done; next `4.5a`). Written 2026-12-15.
 Parent plan: `docs/work/2026-12-09-agent-workflow.md` (§9 step 4).
 
 This file is self-contained: a fresh session can execute any checkpoint below without the conversation that produced it.
@@ -77,11 +77,11 @@ Why `ping` instead of `tasks`: `ping` (`id`, `label`, `done`, `updated_at`) exer
 | `4.3c` | Playwright Setup & Web E2E | done (accepted 2026-12-20) |
 | `4.4a` | Android App Shell & Paparazzi Smoke | done (accepted 2026-12-20) |
 | `4.4b` | Shared `:sync-client` PowerSync Infrastructure | done (accepted 2026-12-20) |
-| `4.4c` | Android `ping` Module, Paparazzi Snapshots & Maestro Flow | pending |
+| `4.4c` | Android `ping` Module, Paparazzi Snapshots & Maestro Flow | done |
 | `4.5a` | Headless Multi-Client Sync Scenario Test (`:sync-test`) | pending |
 | `4.5b` | `just new-module`, Lefthook, GitHub Actions CI & Docs | pending |
 
-Next step: `4.4c` — Android `ping` Module, Paparazzi Snapshots & Maestro Flow.
+Next step: `4.5a` — Headless Multi-Client Sync Scenario Test.
 
 `4.2d` deviation (user-approved): migrations, jOOQ codegen, `Database.kt` and `TestDatabase` moved into new `:server:db` (testFixtures) so `:server:modules:ping` can use generated jOOQ code without a cycle with `:server:app`. Maestro and Lefthook installations are deferred until `4.4c` and `4.5b`.
 
@@ -272,6 +272,16 @@ Next step: `4.4c` — Android `ping` Module, Paparazzi Snapshots & Maestro Flow.
   - `PingScreen` (sole public entry point): renders pings, add/toggle controls, and honest offline/syncing status badge. Wired into `:android:app`.
   - Paparazzi snapshot tests for synced list + offline/unsynced state; Maestro flow `android/maestro/smoke.yaml` wired to `just e2e-android`; register Maestro MCP.
 - **Verify:** `just screenshot` and `just check` pass (plus `just e2e-android` if an emulator is booted); `opencode mcp list` shows `maestro` connected.
+- **Implementation:** The Android app uses one persistent PowerSync database. The ping module reads
+  and writes local SQLite, and the badge uses both connection status and the upload queue so
+  offline edits are shown as waiting to sync. Paparazzi captures the synced and offline lists.
+  `just e2e-android` installs the debug APK and runs a create, toggle, relaunch, and delete smoke
+  flow against the live stack.
+- **Verification:** `just screenshot`, `just check`, and `just smoke` passed. The debug APK built
+  with a temporary Gradle JVM memory override (`-Xmx1536m -XX:MaxMetaspaceSize=768m`) after the
+  default daemon ran out of metaspace. Maestro reported zero syntax errors and `opencode mcp list`
+  showed `maestro` connected. No Android emulator was configured or running, so the flow was not
+  executed on a device.
 - **Gate:** Stop, paste output, wait for user acceptance, then commit.
 
 ---

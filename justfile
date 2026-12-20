@@ -19,7 +19,7 @@ default:
 # Fast static analysis, formatting, boundary lints, and unit tests
 check:
     @./scripts/run-quiet.sh "workspace config" test -x scripts/run-quiet.sh -a -f .env.example
-    @./scripts/run-quiet.sh "gradle check + Android screenshots" ./gradlew check :android:app:verifyPaparazziDebug --quiet
+    @./scripts/run-quiet.sh "gradle check + Android screenshots" ./gradlew check :android:modules:ping:verifyPaparazziDebug --quiet
     @./scripts/run-quiet.sh "web OpenAPI drift" pnpm --dir web run api:check
     @./scripts/run-quiet.sh "web format" pnpm --dir web run format:check
     @./scripts/run-quiet.sh "web lint" pnpm --dir web run lint
@@ -45,9 +45,14 @@ server:
 e2e-web:
     pnpm --dir web exec playwright test
 
+# Install the debug app and run Maestro (requires a booted emulator, `just up`, and `just server`)
+e2e-android:
+    ./gradlew :android:app:installDebug
+    maestro test android/maestro/smoke.yaml
+
 # Record Android Paparazzi goldens
 screenshot:
-    @./scripts/run-quiet.sh "record Android screenshots" ./gradlew :android:app:recordPaparazziDebug --quiet
+    @./scripts/run-quiet.sh "record Android screenshots" ./gradlew :android:modules:ping:recordPaparazziDebug --quiet
 
 # Verify local toolchain and live runtime health (requires `just up`)
 smoke:

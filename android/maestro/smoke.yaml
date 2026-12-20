@@ -1,0 +1,30 @@
+appId: dev.pkolosinski.gyst
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Synced"
+    timeout: 30000
+- evalScript: ${output.pingLabel = 'Maestro ping ' + Date.now()}
+- tapOn:
+    id: new_ping
+- inputText: ${output.pingLabel}
+- hideKeyboard
+- tapOn: "Add"
+- assertVisible: ${output.pingLabel}
+- tapOn: 'Done: ${output.pingLabel}'
+- assertVisible:
+    text: 'Done: ${output.pingLabel}'
+    checked: true
+- extendedWaitUntil:
+    visible: "Synced"
+    timeout: 30000
+- stopApp
+- launchApp
+- assertVisible:
+    text: 'Done: ${output.pingLabel}'
+    checked: true
+- tapOn: 'Delete: ${output.pingLabel}'
+- assertNotVisible: ${output.pingLabel}
+- extendedWaitUntil:
+    visible: "Synced"
+    timeout: 30000

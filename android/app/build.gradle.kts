@@ -4,7 +4,6 @@ plugins {
     id("com.android.application")
     alias(libs.plugins.kotlin.compose)
     id("org.jlleitschuh.gradle.ktlint")
-    alias(libs.plugins.paparazzi)
 }
 
 kotlin {
@@ -60,12 +59,11 @@ fun endpointLiteral(
 }
 
 dependencies {
+    implementation(project(":android:modules:ping"))
+    implementation(project(":sync-client"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
-    testImplementation(libs.kotest.runner.junit5)
-}
-
-tasks.withType<Test>().configureEach {
-    useJUnitPlatform()
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.ktor.client.okhttp)
 }
