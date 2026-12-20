@@ -1,6 +1,6 @@
 # Bootstrap Step 4: Walking Skeleton Plan & Guidelines
 
-Status: in progress (`4.1a`–`4.2d` done; next `4.3a`). Written 2026-12-15.
+Status: in progress (`4.1a`–`4.3b` done; next `4.3c`). Written 2026-12-15.
 Parent plan: `docs/work/2026-12-09-agent-workflow.md` (§9 step 4).
 
 This file is self-contained: a fresh session can execute any checkpoint below without the conversation that produced it.
@@ -73,7 +73,7 @@ Why `ping` instead of `tasks`: `ping` (`id`, `label`, `done`, `updated_at`) exer
 | `4.2c` | Flyway Migration + jOOQ Codegen + Testcontainers Base | done |
 | `4.2d` | Server `ping` Module, Integration Spec & OpenAPI Drift Spec | done |
 | `4.3a` | Vite Scaffold, Newest Deps, Boundary Lint & OpenAPI Codegen | done (moved ahead of `4.2c`; accepted 2026-12-17) |
-| `4.3b` | Web `ping` Module | pending |
+| `4.3b` | Web `ping` Module | done (accepted 2026-12-20) |
 | `4.3c` | Playwright Setup & Web E2E | pending |
 | `4.4a` | Android App Shell & Paparazzi Smoke | pending |
 | `4.4b` | Shared `:sync-client` PowerSync Infrastructure | pending |
@@ -81,9 +81,15 @@ Why `ping` instead of `tasks`: `ping` (`id`, `label`, `done`, `updated_at`) exer
 | `4.5a` | Headless Multi-Client Sync Scenario Test (`:sync-test`) | pending |
 | `4.5b` | `just new-module`, Lefthook, GitHub Actions CI & Docs | pending |
 
-Next step: `4.3a`. `4.2d` deviation (user-approved): migrations, jOOQ codegen, `Database.kt` and `TestDatabase` moved into new `:server:db` (testFixtures) so `:server:modules:ping` can use generated jOOQ code without a cycle with `:server:app` (note: `maestro` and `lefthook` CLI installations deferred until `4.4c` and `4.5b`). Agent sandbox notes: Docker works when Docker Desktop is running (`just up`, `just down`, `just logs` are fine); Gradle downloads work; the Gradle ktlint *worker daemon* crashes with exit 139 in the sandbox (`ktlintCheck`/`ktlintFormat`/`just check` fail there), so after every backend change format with `./gradlew :<module>:ktlintExec -I scripts/ktlint-exec.init.gradle --no-configuration-cache` (plain `JavaExec`, same ktlint, formats in place), run `./gradlew check -x runKtlintCheckOverMainSourceSet -x runKtlintCheckOverTestSourceSet -x runKtlintCheckOverKotlinScripts`, and ask the user to run the full `just check`.
+Next step: `4.3c` — Playwright Setup & Web E2E. Ask before running the initializer or browser install, changing `web/package.json`, or registering the Playwright MCP.
+
+`4.2d` deviation (user-approved): migrations, jOOQ codegen, `Database.kt` and `TestDatabase` moved into new `:server:db` (testFixtures) so `:server:modules:ping` can use generated jOOQ code without a cycle with `:server:app`. Maestro and Lefthook installations are deferred until `4.4c` and `4.5b`.
 
 ---
+
+2026-12-20 — OpenCode verification blocker: both `ktlintFormat` and `just check` fail in the affected OpenCode shell. The shell's macOS Mach bootstrap port is `0x0`; Directory Services lookup fails (see [OpenCode #55941](https://github.com/anomalyco/opencode/issues/55941)). Java itself exits 139 with an empty environment and starts when given `HOME`. A minimal process-isolated Gradle worker reproduces that result, independent of ktlint. Skipping ktlint tasks does not verify the full check. To recover the affected shell, resume OpenCode from a regular macOS terminal with `opencode --standalone --continue`, verify that `id -un` resolves the username, and rerun plain `just check` in OpenCode. `just smoke` passed with Docker Desktop running.
+
+2026-12-20 — Verification in a working OpenCode shell: plain `just check` and `just smoke` passed; `./gradlew check --rerun-tasks --console=plain` executed 59 tasks and passed 19 tests. The audit found remaining gaps in accepted checkpoints: `4.1b` checks capability imports but does not check Gradle project dependencies, `4.2d` checks OpenAPI paths and methods but does not check schema parity, and `4.2b` left a private-key file tracked in Git that the current in-memory issuer does not use.
 
 ## 5. Checkpoint Briefs
 
@@ -201,6 +207,7 @@ Next step: `4.3a`. `4.2d` deviation (user-approved): migrations, jOOQ codegen, `
   - List pings, create ping (client ULID + `updatedAt`), toggle `done`, delete ping via TanStack Query and Orval-generated fetch functions.
   - Surface a clear disconnected banner and disable/guard mutations honestly when Ktor is unreachable (ADR 0004).
 - **Verify:** `just check` passes; app renders cleanly against `just up`.
+- **Verification (2026-12-20):** `just up`, `just smoke`, `just check`, and `pnpm build` passed. A browser check against the live stack verified create, toggle, delete, and persistence after reload. Simulated failures verified that an unconfirmed write is surfaced, the last loaded list stays visible with mutations disabled when disconnected, retry restores editing, and an initial outage blocks creation. The disconnected view fit at 360 px without horizontal scrolling.
 - **Gate:** Stop, paste output, wait for user acceptance, then commit.
 
 #### `4.3c` — Playwright Setup & Web E2E
