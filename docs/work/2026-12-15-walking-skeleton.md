@@ -1,6 +1,6 @@
 # Bootstrap Step 4: Walking Skeleton Plan & Guidelines
 
-Status: in progress (`4.1a`–`4.4c` done; next `4.5a`). Written 2026-12-15.
+Status: in progress (`4.1a`–`4.4c` done; `4.5a` implemented, full verification deferred). Written 2026-12-15.
 Parent plan: `docs/work/2026-12-09-agent-workflow.md` (§9 step 4).
 
 This file is self-contained: a fresh session can execute any checkpoint below without the conversation that produced it.
@@ -78,10 +78,10 @@ Why `ping` instead of `tasks`: `ping` (`id`, `label`, `done`, `updated_at`) exer
 | `4.4a` | Android App Shell & Paparazzi Smoke | done (accepted 2026-12-20) |
 | `4.4b` | Shared `:sync-client` PowerSync Infrastructure | done (accepted 2026-12-20) |
 | `4.4c` | Android `ping` Module, Paparazzi Snapshots & Maestro Flow | done |
-| `4.5a` | Headless Multi-Client Sync Scenario Test (`:sync-test`) | pending |
+| `4.5a` | Headless Multi-Client Sync Scenario Test (`:sync-test`) | implemented; live sync passed, full verification deferred |
 | `4.5b` | `just new-module`, Lefthook, GitHub Actions CI & Docs | pending |
 
-Next step: `4.5a` — Headless Multi-Client Sync Scenario Test.
+Next step: resume `4.5a` verification when the matching Playwright Chromium headless shell is available, then proceed to `4.5b`.
 
 `4.2d` deviation (user-approved): migrations, jOOQ codegen, `Database.kt` and `TestDatabase` moved into new `:server:db` (testFixtures) so `:server:modules:ping` can use generated jOOQ code without a cycle with `:server:app`. Maestro and Lefthook installations are deferred until `4.4c` and `4.5b`.
 
@@ -298,8 +298,14 @@ The affected shell also returned `ENOTFOUND` for `registry.npmjs.org` during the
   - Spins up 2 isolated JVM `PowerSyncDatabase` instances (temp SQLite files) using `:sync-client`'s real `AppSchema` and `GystBackendConnector` + a Ktor HTTP client representing web against the running stack:
     1. **Offline write → reconnect propagation:** Disconnect Client A → insert ULID ping locally → verify absent on Client B & Web → reconnect Client A → assert row streams to Client B's `watch()` `Flow` and appears on Web `GET /api/pings`.
     2. **Conflict convergence:** Client A offline updates ping X at `t1`; Client B online updates ping X at `t2 > t1`; Client A reconnects → assert Client A's upload queue drains (`crud` empty) and Client A, Client B, and Web all converge on `t2`.
-  - Wire `just e2e` to run `e2e-web` + `:sync-test`.
+   - Wire `just e2e` to run `e2e-web` + `:sync-test`.
 - **Verify:** `just up && just e2e && just check` pass.
+- **Verification (2026-12-21):** `just up` passed. The two live sync scenarios passed via
+  `./scripts/smoke.sh ./gradlew :sync-test:test -PgystSyncTest --console=plain` (2 tests, 0 failures).
+  `just e2e` stopped at the browser tests because the matching Chromium headless shell was missing
+  from the local Playwright cache. The user deferred browser installation and approved committing
+  this checkpoint's implementation. The first `just check` attempt stopped because the Gradle
+  daemon ran on Java 21 and Android lint requires Java 25; full verification has no recorded pass.
 - **Gate:** Stop, paste output, wait for user acceptance, then commit.
 
 #### `4.5b` — `just new-module`, Lefthook, GitHub Actions CI & Docs

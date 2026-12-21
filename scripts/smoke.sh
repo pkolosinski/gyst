@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Verifies the live runtime: Postgres, Ktor /health, and PowerSync accepting a Ktor-issued token.
 # Requires `just up`. Starts Ktor itself if nothing is listening on GYST_SERVER_PORT.
+# An optional command runs against the healthy stack before Ktor is stopped.
 set -euo pipefail
 
 server_port="${GYST_SERVER_PORT:-8081}"
@@ -56,3 +57,6 @@ if [ -n "$server_pid" ]; then
     step "powersync healthy" docker compose up --detach --wait --wait-timeout 120 powersync
 fi
 step "powersync accepts ktor token" bash -c "$(declare -f powersync_accepts_token); server_url=$server_url powersync_port=$powersync_port powersync_accepts_token"
+if [ "$#" -gt 0 ]; then
+    "$@"
+fi

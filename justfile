@@ -45,6 +45,10 @@ server:
 e2e-web:
     pnpm --dir web exec playwright test
 
+# Run browser and multi-client sync scenarios against the live stack (requires `just up`)
+e2e: e2e-web
+    ./scripts/smoke.sh ./gradlew :sync-test:test -PgystSyncTest --console=plain
+
 # Install the debug app and run Maestro (requires a booted emulator, `just up`, and `just server`)
 e2e-android:
     ./gradlew :android:app:installDebug
