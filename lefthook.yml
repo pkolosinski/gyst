@@ -1,0 +1,14 @@
+pre-commit:
+  jobs:
+    - name: staged whitespace
+      run: git diff --cached --check
+    - name: web format
+      root: web/
+      glob: '*.{css,html,js,json,md,ts,tsx,yaml,yml}'
+      exclude: 'web/src/generated/**'
+      run: pnpm exec prettier --check {staged_files}
+    - name: web lint
+      root: web/
+      glob: '*.{js,ts,tsx}'
+      exclude: 'web/src/generated/**'
+      run: pnpm run lint {staged_files}

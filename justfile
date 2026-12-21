@@ -61,3 +61,7 @@ screenshot:
 # Verify local toolchain and live runtime health (requires `just up`)
 smoke:
     @./scripts/smoke.sh
+
+# Scaffold a capability in server, Android, and web
+new-module name:
+    @bash ./scripts/new-module.sh {{ quote(name) }}

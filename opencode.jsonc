@@ -40,6 +40,8 @@
     { "action": "edit", "resource": "*settings.gradle.kts", "effect": "ask" },
     { "action": "edit", "resource": "*package.json", "effect": "ask" },
     { "action": "edit", "resource": "*migrations/*", "effect": "ask" },
+    { "action": "edit", "resource": "*contracts/openapi.yaml", "effect": "ask" },
+    { "action": "edit", "resource": "*powersync/*", "effect": "ask" },
     { "action": "edit", "resource": "*docs/decisions/*", "effect": "ask" },
     { "action": "edit", "resource": "*compose.yaml", "effect": "ask" },
     { "action": "edit", "resource": ".editorconfig", "effect": "ask" },

@@ -14,8 +14,14 @@ offline-first Android app (Compose) and React web app, all syncing through one s
 
 ## Commands
 
-TODO (bootstrap step 4): `just up`, `just check`, `just e2e`, `just smoke`, `just logs`,
-`just new-module <name>`.
+- Use Java 25. Install web dependencies with `pnpm --dir web install --frozen-lockfile`.
+- `just up` starts PostgreSQL and PowerSync; `just smoke` verifies the live stack.
+- `just check` runs formatting, lint, tests and Android screenshot verification.
+- `just e2e` runs Playwright and the multi-client sync scenarios after `just up`.
+- `just server` starts Ktor; `just logs [service]` shows container logs; `just down` stops the stack.
+- `just screenshot` records Android goldens; `just e2e-android` runs Maestro on a booted emulator.
+- `just new-module <name>` scaffolds all three apps and adds Gradle includes; ask before running it.
+- Run `lefthook install` once per clone to enable the staged pre-commit checks.
 
 ## Principles
 

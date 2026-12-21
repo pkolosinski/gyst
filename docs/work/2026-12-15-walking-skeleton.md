@@ -1,6 +1,6 @@
 # Bootstrap Step 4: Walking Skeleton Plan & Guidelines
 
-Status: in progress (`4.1a`–`4.4c` done; `4.5a` implemented, full verification deferred). Written 2026-12-15.
+Status: Step 4 complete (accepted 2026-12-21). Written 2026-12-15.
 Parent plan: `docs/work/2026-12-09-agent-workflow.md` (§9 step 4).
 
 This file is self-contained: a fresh session can execute any checkpoint below without the conversation that produced it.
@@ -78,10 +78,10 @@ Why `ping` instead of `tasks`: `ping` (`id`, `label`, `done`, `updated_at`) exer
 | `4.4a` | Android App Shell & Paparazzi Smoke | done (accepted 2026-12-20) |
 | `4.4b` | Shared `:sync-client` PowerSync Infrastructure | done (accepted 2026-12-20) |
 | `4.4c` | Android `ping` Module, Paparazzi Snapshots & Maestro Flow | done |
-| `4.5a` | Headless Multi-Client Sync Scenario Test (`:sync-test`) | implemented; live sync passed, full verification deferred |
-| `4.5b` | `just new-module`, Lefthook, GitHub Actions CI & Docs | pending |
+| `4.5a` | Headless Multi-Client Sync Scenario Test (`:sync-test`) | done; deferred verification passed during `4.5b` |
+| `4.5b` | `just new-module`, Lefthook, GitHub Actions CI & Docs | done (accepted 2026-12-21) |
 
-Next step: resume `4.5a` verification when the matching Playwright Chromium headless shell is available, then proceed to `4.5b`.
+Next step: start Step 5 (Design Exploration).
 
 `4.2d` deviation (user-approved): migrations, jOOQ codegen, `Database.kt` and `TestDatabase` moved into new `:server:db` (testFixtures) so `:server:modules:ping` can use generated jOOQ code without a cycle with `:server:app`. Maestro and Lefthook installations are deferred until `4.4c` and `4.5b`.
 
@@ -306,6 +306,9 @@ The affected shell also returned `ENOTFOUND` for `registry.npmjs.org` during the
   from the local Playwright cache. The user deferred browser installation and approved committing
   this checkpoint's implementation. The first `just check` attempt stopped because the Gradle
   daemon ran on Java 21 and Android lint requires Java 25; full verification has no recorded pass.
+- **Follow-up:** During `4.5b`, the matching Chromium headless shell (revision 1260) was installed
+  and `just up`, `just smoke`, `just check`, and `just e2e` passed on Java 25. Both browser tests
+  and both sync scenarios passed.
 - **Gate:** Stop, paste output, wait for user acceptance, then commit.
 
 #### `4.5b` — `just new-module`, Lefthook, GitHub Actions CI & Docs
@@ -319,4 +322,11 @@ The affected shell also returned `ENOTFOUND` for `registry.npmjs.org` during the
   - Fill in `## Commands` in root `AGENTS.md` (keeping file ≤ 60 lines) and review `opencode.jsonc` ask-gates (`contracts/openapi.yaml`, `*powersync/*`).
   - Mark Step 4 complete in `docs/work/2026-12-09-agent-workflow.md`.
 - **Verify:** Clean `just check && just e2e` green.
+- **Verification (2026-12-21):** `just new-module scaffoldprobe` created all three modules and both
+  Gradle includes. A duplicate invocation was rejected and `just check` passed with the probe
+  present. The probe and includes were removed. The installed Lefthook hook rejected unformatted
+  staged TypeScript, accepted the formatted file, and preserved unstaged changes in a partially
+  staged file. `CI=true` with Java 25 and increased Gradle daemon memory passed `just up`,
+  `just smoke`, `just check`, and `just e2e` locally. The GitHub Actions workflow YAML was checked
+  locally; a hosted run has not been verified.
 - **Gate:** Stop, paste output, wait for final Step 4 acceptance, then commit.
